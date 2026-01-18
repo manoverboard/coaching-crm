@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client CRM</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+            background: #F5F2E5;
+            color: #2d2d2d;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 0;
+        }
+
+        .header {
+            padding: 24px 64px 16px 64px;
+            background: #F5F2E5;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2d2d2d;
+            margin-bottom: 16px;
+            letter-spacing: -0.3px;
+            border: none;
+            background: transparent;
+            width: 100%;
+            outline: none;
+            padding: 3px 2px;
+        }
+
+        .page-title:hover {
+            background: rgba(55, 53, 47, 0.03);
+        }
+
+        .page-title:focus {
+            background: rgba(55, 53, 47, 0.03);
+        }
+
+        .stats {
+            display: flex;
+            gap: 24px;
+            margin-top: 0;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: #2d2d2d;
+            margin-bottom: 2px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: rgba(45, 45, 45, 0.75);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .toolbar {
+            padding: 12px 64px;
+            display: flex;
+            gap: 8px;
+            background: #F5F2E5;
+            border-bottom: 1px solid rgba(55, 53, 47, 0.12);
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: white;
+            color: #2d2d2d;
+            border: 1px solid rgba(55, 53, 47, 0.16);
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.8);
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .btn-primary {
+            background: #FF5555;
+            color: white;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: #ff3333;
+            box-shadow: 0 2px 8px rgba(255, 85, 85, 0.3);
+        }
+
+        .content {
+            padding: 16px 64px 64px 64px;
+            background: #F5F2E5;
+        }
+
+        .view-toggle {
+            margin-bottom: 16px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .view-btn {
+            padding: 6px 12px;
+            border: 1px solid rgba(55, 53, 47, 0.16);
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-family: inherit;
+            color: #2d2d2d;
+            transition: all 0.2s ease;
+        }
+
+        .view-btn:hover {
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .view-btn.active {
+            background: #FF5555;
+            color: white;
+            border-color: #FF5555;
+        }
+
+        /* Card View */
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 20px;
+        }
+
+        .client-card {
+            background: white;
+            border: 1px solid rgba(55, 53, 47, 0.12);
+            border-radius: 8px;
+            padding: 24px;
+            transition: all 0.2s ease;
+        }
+
+        .client-card:hover {
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(55, 53, 47, 0.08);
+        }
+
+        .card-number {
+            background: rgba(55, 53, 47, 0.08);
+            color: rgba(55, 53, 47, 0.65);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .card-name {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2d2d2d;
+            margin-bottom: 8px;
+        }
+
+        .card-field {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 12px;
+        }
+
+        .card-label {
+            font-size: 11px;
+            color: rgba(45, 45, 45, 0.75);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card-input {
+            border: 1px solid transparent;
+            padding: 6px 8px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: inherit;
+            background: transparent;
+            color: #2d2d2d;
+            transition: all 0.15s ease;
+        }
+
+        .card-input:hover {
+            background: rgba(55, 53, 47, 0.03);
+        }
+
+        .card-input:focus {
+            outline: none;
+            background: white;
+            border-color: #FF5555;
+            box-shadow: 0 0 0 2px rgba(255, 85, 85, 0.1);
+        }
+
+        .card-input.textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .sessions-section {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(55, 53, 47, 0.08);
+        }
+
+        .session-item {
+            display: grid;
+            grid-template-columns: 1fr 100px;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .totals-section {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(55, 53, 47, 0.08);
+            display: flex;
+            justify-content: space-around;
+            background: rgba(255, 85, 85, 0.05);
+            padding: 12px;
+            border-radius: 6px;
+        }
+
+        .total-item {
+            text-align: center;
+        }
+
+        .total-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: #FF5555;
+        }
+
+        .total-label {
+            font-size: 11px;
+            color: rgba(55, 53, 47, 0.75);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+
+        .card-actions {
+            margin-top: 16px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 13px;
+            border-radius: 4px;
+            border: 1px solid rgba(55, 53, 47, 0.16);
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.15s ease;
+            font-family: inherit;
+            background: white;
+            color: #2d2d2d;
+            flex: 1;
+        }
+
+        .btn-small:hover {
+            background: rgba(55, 53, 47, 0.05);
+        }
+
+        .btn-delete {
+            color: #d93636;
+        }
+
+        .btn-delete:hover {
+            background: rgba(217, 54, 54, 0.08);
+        }
+
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .checkbox-wrapper input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .checkbox-wrapper label {
+            font-size: 14px;
+            color: #2d2d2d;
+            cursor: pointer;
+        }
+
+        .notes-section {
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid rgba(55, 53, 47, 0.08);
+        }
+
+        /* Footer */
+        .footer {
+            padding: 32px 64px 48px 64px;
+            background: #F5F2E5;
+            border-top: 1px solid rgba(55, 53, 47, 0.12);
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .footer-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .copyright {
+            font-size: 13px;
+            color: rgba(55, 53, 47, 0.75);
+        }
+
+        /* Table View */
+        .table-container {
+            overflow-x: auto;
+            background: white;
+            border: 1px solid rgba(55, 53, 47, 0.12);
+            border-radius: 8px;
+        }
+
+        .database-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            min-width: 1800px;
+        }
+
+        .database-table thead {
+            background: rgba(55, 53, 47, 0.03);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .database-table th {
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 12px;
+            color: rgba(55, 53, 47, 0.75);
+            border-bottom: 1px solid rgba(55, 53, 47, 0.12);
+            white-space: nowrap;
+        }
+
+        .database-table tbody tr {
+            border-bottom: 1px solid rgba(55, 53, 47, 0.08);
+        }
+
+        .database-table tbody tr:hover {
+            background: rgba(255, 85, 85, 0.02);
+        }
+
+        .database-table td {
+            padding: 12px 16px;
+            color: #2d2d2d;
+            font-size: 14px;
+            vertical-align: top;
+        }
+
+        .database-table input[type="text"],
+        .database-table input[type="email"],
+        .database-table input[type="date"],
+        .database-table input[type="number"],
+        .database-table textarea {
+            width: 100%;
+            border: 1px solid transparent;
+            padding: 4px 6px;
+            border-radius: 3px;
+            font-size: 14px;
+            font-family: inherit;
+            background: transparent;
+            color: #2d2d2d;
+            transition: all 0.1s ease;
+            min-width: 100px;
+        }
+
+        .database-table input:hover,
+        .database-table textarea:hover {
+            background: rgba(55, 53, 47, 0.03);
+        }
+
+        .database-table input:focus,
+        .database-table textarea:focus {
+            outline: none;
+            background: white;
+            border-color: #FF5555;
+            box-shadow: 0 0 0 1px #FF5555;
+        }
+
+        .database-table textarea {
+            resize: vertical;
+            min-height: 50px;
+        }
+
+        .col-no {
+            width: 50px;
+            text-align: center;
+            color: rgba(55, 53, 47, 0.45);
+            font-size: 12px;
+        }
+
+        .col-total {
+            font-weight: 600;
+            color: #FF5555;
+            text-align: center;
+        }
+
+        .checkbox-cell {
+            text-align: center;
+        }
+
+        .checkbox-cell input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: rgba(55, 53, 47, 0.45);
+        }
+
+        .empty-state-text {
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 1200px) {
+            .header,
+            .toolbar,
+            .content {
+                padding-left: 32px;
+                padding-right: 32px;
+            }
+
+            .cards-container {
+                grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header,
+            .toolbar,
+            .content {
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+
+            .header {
+                padding-top: 16px;
+                padding-bottom: 12px;
+            }
+
+            .page-title {
+                font-size: 24px;
+            }
+
+            .cards-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(55, 53, 47, 0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(55, 53, 47, 0.2);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(55, 53, 47, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <input type="text" class="page-title" id="pageTitle" value="Client CRM" placeholder="Page Title" tabindex="-1">
+
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="totalClients">0</div>
+                    <div class="stat-label">Total Clients</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="totalHours">0</div>
+                    <div class="stat-label">Total Hours</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="activeClients">0</div>
+                    <div class="stat-label">Active Clients</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="totalSessions">0</div>
+                    <div class="stat-label">Total Sessions</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="toolbar">
+            <button class="btn btn-primary" onclick="addNewClient()" tabindex="-1">+ New Client</button>
+        </div>
+
+        <div class="content">
+            <div class="view-toggle">
+                <button class="view-btn active" onclick="switchView('cards')" tabindex="-1">Cards View</button>
+                <button class="view-btn" onclick="switchView('table')" tabindex="-1">Table View</button>
+            </div>
+
+            <div id="cardsView" class="cards-container"></div>
+            <div id="tableView" class="hidden">
+                <div class="table-container">
+                    <table class="database-table">
+                        <thead>
+                            <tr>
+                                <th class="col-no">No.</th>
+                                <th>First</th>
+                                <th>Last</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Location</th>
+                                <th>Intro</th>
+                                <th>Referral</th>
+                                <th>Active</th>
+                                <th>Session 1</th>
+                                <th>Hrs 1</th>
+                                <th>Session 2</th>
+                                <th>Hrs 2</th>
+                                <th>Session 3</th>
+                                <th>Hrs 3</th>
+                                <th>Session 4</th>
+                                <th>Hrs 4</th>
+                                <th>Session 5</th>
+                                <th>Hrs 5</th>
+                                <th class="col-total">Sessions</th>
+                                <th class="col-total">Hours</th>
+                                <th>Notes</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="footer-content">
+                <div class="copyright">ABCD: A Basic Client Database</div>
+                <div class="footer-buttons">
+                    <button class="btn" onclick="exportCSV()" tabindex="-1">Export CSV</button>
+                    <button class="btn" onclick="importCSV()" tabindex="-1">Import CSV</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <input type="file" id="importCSVFile" accept=".csv" tabindex="-1">
+
+    <script>
+        // ============================================
+        // GOOGLE SHEETS CONFIGURATION
+        // ============================================
+        // To enable Google Sheets sync:
+        // 1. Set ENABLE_GOOGLE_SHEETS to true
+        // 2. Follow the setup instructions in google-apps-script.js
+        // 3. Paste your Web App URL below
+        const ENABLE_GOOGLE_SHEETS = false;
+        const GOOGLE_SHEETS_WEB_APP_URL = 'https://script.google.com/a/macros/manoverboard.com/s/AKfycbyiPPcp0v8La0dO7wzfdzUs1HeYsmISzSrqTERJmx4LBxaWuDzFrhbQWaTfVnpNIUNn/exec';
+
+        // If false, uses localStorage (local browser storage only)
+        // ============================================
+
+        let currentView = 'cards';
+        let isSyncing = false;
+
+        // Switch between views
+        function switchView(view) {
+            currentView = view;
+            const cardsView = document.getElementById('cardsView');
+            const tableView = document.getElementById('tableView');
+            const btns = document.querySelectorAll('.view-btn');
+
+            btns.forEach(btn => btn.classList.remove('active'));
+
+            if (view === 'cards') {
+                cardsView.classList.remove('hidden');
+                tableView.classList.add('hidden');
+                btns[0].classList.add('active');
+            } else {
+                cardsView.classList.add('hidden');
+                tableView.classList.remove('hidden');
+                btns[1].classList.add('active');
+            }
+        }
+
+        // Load page title
+        function loadPageTitle() {
+            const title = localStorage.getItem('crmPageTitle');
+            if (title) {
+                document.getElementById('pageTitle').value = title;
+                document.title = title;
+            }
+        }
+
+        // Save page title
+        document.getElementById('pageTitle').addEventListener('input', function() {
+            localStorage.setItem('crmPageTitle', this.value);
+            document.title = this.value || 'Client CRM';
+        });
+
+        // Load clients from Google Sheets or localStorage
+        async function loadClients() {
+            if (ENABLE_GOOGLE_SHEETS && GOOGLE_SHEETS_WEB_APP_URL !== 'PASTE_YOUR_WEB_APP_URL_HERE') {
+                try {
+                    const response = await fetch(GOOGLE_SHEETS_WEB_APP_URL + '?action=load', {
+                        credentials: 'include'
+                    });
+                    const data = await response.json();
+                    if (data.error) {
+                        console.error('Google Sheets error:', data.error);
+                        return loadClientsLocal();
+                    }
+                    return data.clients || [];
+                } catch (error) {
+                    console.error('Failed to load from Google Sheets:', error);
+                    return loadClientsLocal();
+                }
+            } else {
+                return loadClientsLocal();
+            }
+        }
+
+        // Load clients from localStorage
+        function loadClientsLocal() {
+            const stored = localStorage.getItem('crmClients');
+            return stored ? JSON.parse(stored) : [];
+        }
+
+        // Save clients to Google Sheets or localStorage
+        async function saveClients(clients, skipRender = false) {
+            if (ENABLE_GOOGLE_SHEETS && GOOGLE_SHEETS_WEB_APP_URL !== 'PASTE_YOUR_WEB_APP_URL_HERE') {
+                if (isSyncing) return; // Prevent concurrent saves
+                isSyncing = true;
+
+                try {
+                    const response = await fetch(GOOGLE_SHEETS_WEB_APP_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        credentials: 'include',
+                        body: JSON.stringify({ action: 'save', clients: clients })
+                    });
+                    const data = await response.json();
+                    if (data.error) {
+                        console.error('Google Sheets save error:', data.error);
+                        saveClientsLocal(clients);
+                    }
+                } catch (error) {
+                    console.error('Failed to save to Google Sheets:', error);
+                    saveClientsLocal(clients);
+                } finally {
+                    isSyncing = false;
+                }
+            } else {
+                saveClientsLocal(clients);
+            }
+
+            if (!skipRender) {
+                render();
+            }
+            updateStats();
+        }
+
+        // Save clients to localStorage
+        function saveClientsLocal(clients) {
+            localStorage.setItem('crmClients', JSON.stringify(clients));
+        }
+
+        // Calculate totals for a client
+        function calculateTotals(client) {
+            let totalSessions = 0;
+            let totalHours = 0;
+
+            for (let i = 1; i <= 5; i++) {
+                const date = client[`sessionDate${i}`];
+                const duration = parseFloat(client[`duration${i}`]) || 0;
+
+                // Count session if there's a date
+                if (date) {
+                    totalSessions++;
+                }
+
+                // Add hours if there's a duration (even without date)
+                if (duration > 0) {
+                    totalHours += duration;
+                }
+            }
+
+            return { totalSessions, totalHours };
+        }
+
+        // Render both views
+        async function render() {
+            await renderCards();
+            await renderTable();
+        }
+
+        // Render cards view
+        async function renderCards() {
+            const clients = await loadClients();
+            const container = document.getElementById('cardsView');
+
+            if (clients.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div>📋</div>
+                        <div class="empty-state-text">No clients yet. Click "New Client" to get started.</div>
+                    </div>
+                `;
+                return;
+            }
+
+            // Sort by most recent first (newest at top)
+            const sortedClients = [...clients].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+            container.innerHTML = sortedClients.map((client, index) => {
+                const totals = calculateTotals(client);
+                const clientNumber = sortedClients.length - index; // Reverse numbering: newest gets highest number
+
+                return `
+                    <form class="client-card" onsubmit="return false;">
+                        <div class="card-header">
+                            <div class="card-number">#${clientNumber}</div>
+                        </div>
+
+                        <div class="card-name">${client.firstName || 'New'} ${client.lastName || 'Client'}</div>
+
+                        <div class="card-field">
+                            <div class="card-label">First Name</div>
+                            <input type="text" class="card-input" value="${client.firstName || ''}"
+                                   onchange="updateClient(${client.id}, 'firstName', this.value)" placeholder="First name">
+                        </div>
+
+                        <div class="card-field">
+                            <div class="card-label">Last Name</div>
+                            <input type="text" class="card-input" value="${client.lastName || ''}"
+                                   onchange="updateClient(${client.id}, 'lastName', this.value)" placeholder="Last name">
+                        </div>
+
+                        <div class="card-field">
+                            <div class="card-label">Email</div>
+                            <input type="email" class="card-input" value="${client.email || ''}"
+                                   onchange="updateClient(${client.id}, 'email', this.value)" placeholder="email@example.com">
+                        </div>
+
+                        <div class="card-field">
+                            <div class="card-label">Phone</div>
+                            <input type="text" class="card-input" value="${client.phone || ''}"
+                                   onchange="updateClient(${client.id}, 'phone', this.value)" placeholder="(555) 123-4567">
+                        </div>
+
+                        <div class="card-field">
+                            <div class="card-label">Location</div>
+                            <input type="text" class="card-input" value="${client.location || ''}"
+                                   onchange="updateClient(${client.id}, 'location', this.value)" placeholder="City, State">
+                        </div>
+
+                        <div class="card-field">
+                            <div class="card-label">Intro</div>
+                            <input type="text" class="card-input" value="${client.intro || ''}"
+                                   onchange="updateClient(${client.id}, 'intro', this.value)" placeholder="How introduced">
+                        </div>
+
+                        <div class="card-field">
+                            <div class="card-label">Referral</div>
+                            <input type="text" class="card-input" value="${client.referral || ''}"
+                                   onchange="updateClient(${client.id}, 'referral', this.value)" placeholder="Referral source">
+                        </div>
+
+                        <div class="card-field">
+                            <div class="checkbox-wrapper">
+                                <input type="checkbox" id="active-${client.id}" ${client.active ? 'checked' : ''}
+                                       onchange="updateClient(${client.id}, 'active', this.checked)">
+                                <label for="active-${client.id}">Active Client</label>
+                            </div>
+                        </div>
+
+                        <div class="sessions-section">
+                            <div class="card-label" style="margin-bottom: 12px;">Sessions</div>
+                            <div class="session-item">
+                                <input type="date" class="card-input" value="${client.sessionDate1 || ''}"
+                                       onchange="updateClient(${client.id}, 'sessionDate1', this.value)">
+                                <input type="number" class="card-input" value="${client.duration1 || ''}"
+                                       step="0.5" min="0" placeholder="Hours"
+                                       onchange="updateClient(${client.id}, 'duration1', this.value)">
+                            </div>
+                            <div class="session-item">
+                                <input type="date" class="card-input" value="${client.sessionDate2 || ''}"
+                                       onchange="updateClient(${client.id}, 'sessionDate2', this.value)">
+                                <input type="number" class="card-input" value="${client.duration2 || ''}"
+                                       step="0.5" min="0" placeholder="Hours"
+                                       onchange="updateClient(${client.id}, 'duration2', this.value)">
+                            </div>
+                            <div class="session-item">
+                                <input type="date" class="card-input" value="${client.sessionDate3 || ''}"
+                                       onchange="updateClient(${client.id}, 'sessionDate3', this.value)">
+                                <input type="number" class="card-input" value="${client.duration3 || ''}"
+                                       step="0.5" min="0" placeholder="Hours"
+                                       onchange="updateClient(${client.id}, 'duration3', this.value)">
+                            </div>
+                            <div class="session-item">
+                                <input type="date" class="card-input" value="${client.sessionDate4 || ''}"
+                                       onchange="updateClient(${client.id}, 'sessionDate4', this.value)">
+                                <input type="number" class="card-input" value="${client.duration4 || ''}"
+                                       step="0.5" min="0" placeholder="Hours"
+                                       onchange="updateClient(${client.id}, 'duration4', this.value)">
+                            </div>
+                            <div class="session-item">
+                                <input type="date" class="card-input" value="${client.sessionDate5 || ''}"
+                                       onchange="updateClient(${client.id}, 'sessionDate5', this.value)">
+                                <input type="number" class="card-input" value="${client.duration5 || ''}"
+                                       step="0.5" min="0" placeholder="Hours"
+                                       onchange="updateClient(${client.id}, 'duration5', this.value)">
+                            </div>
+                        </div>
+
+                        <div class="totals-section">
+                            <div class="total-item">
+                                <div class="total-value">${totals.totalSessions}</div>
+                                <div class="total-label">Total Sessions</div>
+                            </div>
+                            <div class="total-item">
+                                <div class="total-value">${totals.totalHours.toFixed(1)}</div>
+                                <div class="total-label">Total Hours</div>
+                            </div>
+                        </div>
+
+                        <div class="notes-section">
+                            <div class="card-field">
+                                <div class="card-label">Notes</div>
+                                <textarea class="card-input textarea"
+                                          onchange="updateClient(${client.id}, 'notes', this.value)"
+                                          placeholder="Add notes...">${client.notes || ''}</textarea>
+                            </div>
+                        </div>
+
+                        <div class="card-actions">
+                            <button class="btn-small btn-delete" tabindex="-1" type="button" onclick="deleteClient(${client.id})">Delete Client</button>
+                        </div>
+                    </form>
+                `;
+            }).join('');
+        }
+
+        // Render table view
+        async function renderTable() {
+            const clients = await loadClients();
+            const tbody = document.getElementById('tableBody');
+
+            if (clients.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="23" class="empty-state">
+                            <div>📋</div>
+                            <div class="empty-state-text">No clients yet. Click "New Client" to get started.</div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            // Sort by most recent first (newest at top)
+            const sortedClients = [...clients].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+            tbody.innerHTML = sortedClients.map((client, index) => {
+                const totals = calculateTotals(client);
+                const clientNumber = sortedClients.length - index; // Reverse numbering: newest gets highest number
+
+                return `
+                    <tr>
+                        <td class="col-no">${clientNumber}</td>
+                        <td><input type="text" value="${client.firstName || ''}" onchange="updateClient(${client.id}, 'firstName', this.value)" placeholder="First"></td>
+                        <td><input type="text" value="${client.lastName || ''}" onchange="updateClient(${client.id}, 'lastName', this.value)" placeholder="Last"></td>
+                        <td><input type="email" value="${client.email || ''}" onchange="updateClient(${client.id}, 'email', this.value)" placeholder="email@example.com"></td>
+                        <td><input type="text" value="${client.phone || ''}" onchange="updateClient(${client.id}, 'phone', this.value)" placeholder="(555) 123-4567"></td>
+                        <td><input type="text" value="${client.location || ''}" onchange="updateClient(${client.id}, 'location', this.value)" placeholder="City, State"></td>
+                        <td><input type="text" value="${client.intro || ''}" onchange="updateClient(${client.id}, 'intro', this.value)" placeholder="Intro"></td>
+                        <td><input type="text" value="${client.referral || ''}" onchange="updateClient(${client.id}, 'referral', this.value)" placeholder="Referral"></td>
+                        <td class="checkbox-cell"><input type="checkbox" ${client.active ? 'checked' : ''} onchange="updateClient(${client.id}, 'active', this.checked)"></td>
+                        <td><input type="date" value="${client.sessionDate1 || ''}" onchange="updateClient(${client.id}, 'sessionDate1', this.value)"></td>
+                        <td><input type="number" value="${client.duration1 || ''}" step="0.5" min="0" onchange="updateClient(${client.id}, 'duration1', this.value)"></td>
+                        <td><input type="date" value="${client.sessionDate2 || ''}" onchange="updateClient(${client.id}, 'sessionDate2', this.value)"></td>
+                        <td><input type="number" value="${client.duration2 || ''}" step="0.5" min="0" onchange="updateClient(${client.id}, 'duration2', this.value)"></td>
+                        <td><input type="date" value="${client.sessionDate3 || ''}" onchange="updateClient(${client.id}, 'sessionDate3', this.value)"></td>
+                        <td><input type="number" value="${client.duration3 || ''}" step="0.5" min="0" onchange="updateClient(${client.id}, 'duration3', this.value)"></td>
+                        <td><input type="date" value="${client.sessionDate4 || ''}" onchange="updateClient(${client.id}, 'sessionDate4', this.value)"></td>
+                        <td><input type="number" value="${client.duration4 || ''}" step="0.5" min="0" onchange="updateClient(${client.id}, 'duration4', this.value)"></td>
+                        <td><input type="date" value="${client.sessionDate5 || ''}" onchange="updateClient(${client.id}, 'sessionDate5', this.value)"></td>
+                        <td><input type="number" value="${client.duration5 || ''}" step="0.5" min="0" onchange="updateClient(${client.id}, 'duration5', this.value)"></td>
+                        <td class="col-total">${totals.totalSessions}</td>
+                        <td class="col-total">${totals.totalHours.toFixed(1)}</td>
+                        <td><textarea onchange="updateClient(${client.id}, 'notes', this.value)">${client.notes || ''}</textarea></td>
+                        <td><button class="btn-small btn-delete" onclick="deleteClient(${client.id})">Delete</button></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Update client field
+        async function updateClient(id, field, value) {
+            const clients = await loadClients();
+            const client = clients.find(c => c.id === id);
+
+            if (client) {
+                client[field] = value;
+                await saveClients(clients, true); // Skip render to avoid destroying DOM while tabbing
+            }
+        }
+
+        // Add new client
+        async function addNewClient() {
+            const newId = Date.now();
+
+            const newClient = {
+                id: newId,
+                firstName: '',
+                lastName: '',
+                email: '',
+                phone: '',
+                location: '',
+                intro: '',
+                referral: '',
+                active: true,
+                sessionDate1: '',
+                duration1: '',
+                sessionDate2: '',
+                duration2: '',
+                sessionDate3: '',
+                duration3: '',
+                sessionDate4: '',
+                duration4: '',
+                duration5: '',
+                notes: '',
+                createdAt: new Date().toISOString()
+            };
+
+            const clients = await loadClients();
+            clients.unshift(newClient);
+            await saveClients(clients);
+        }
+
+        // Delete client
+        async function deleteClient(id) {
+            if (!confirm('Are you sure you want to delete this client?')) return;
+
+            const clients = await loadClients();
+            const filtered = clients.filter(c => c.id !== id);
+            await saveClients(filtered);
+        }
+
+        // Update statistics
+        async function updateStats() {
+            const clients = await loadClients();
+            const validClients = clients.filter(c => c.firstName || c.lastName || c.email);
+
+            document.getElementById('totalClients').textContent = validClients.length;
+
+            const activeCount = validClients.filter(c => c.active).length;
+            document.getElementById('activeClients').textContent = activeCount;
+
+            let totalHours = 0;
+            let totalSessions = 0;
+
+            validClients.forEach(client => {
+                const totals = calculateTotals(client);
+                totalHours += totals.totalHours;
+                totalSessions += totals.totalSessions;
+            });
+
+            document.getElementById('totalHours').textContent = totalHours.toFixed(1);
+            document.getElementById('totalSessions').textContent = totalSessions;
+        }
+
+        // Export CSV
+        async function exportCSV() {
+            const clients = await loadClients();
+
+            const headers = ['No.', 'First', 'Last', 'Email', 'Phone', 'Location', 'Intro', 'Referral', 'Active',
+                           'Session Date 1', 'Duration 1', 'Session Date 2', 'Duration 2', 'Session Date 3', 'Duration 3',
+                           'Session Date 4', 'Duration 4', 'Session Date 5', 'Duration 5', 'Total Sessions', 'Total Hours', 'Notes'];
+
+            const rows = clients.map((client, index) => {
+                const totals = calculateTotals(client);
+                return [
+                    index + 1,
+                    client.firstName || '',
+                    client.lastName || '',
+                    client.email || '',
+                    client.phone || '',
+                    client.location || '',
+                    client.intro || '',
+                    client.referral || '',
+                    client.active ? 'Yes' : 'No',
+                    client.sessionDate1 || '',
+                    client.duration1 || '',
+                    client.sessionDate2 || '',
+                    client.duration2 || '',
+                    client.sessionDate3 || '',
+                    client.duration3 || '',
+                    client.sessionDate4 || '',
+                    client.duration4 || '',
+                    client.sessionDate5 || '',
+                    client.duration5 || '',
+                    totals.totalSessions,
+                    totals.totalHours.toFixed(1),
+                    (client.notes || '').replace(/"/g, '""')
+                ];
+            });
+
+            const csvContent = [
+                headers.map(h => `"${h}"`).join(','),
+                ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
+            ].join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `crm-export-${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Import CSV
+        function importCSV() {
+            document.getElementById('importCSVFile').click();
+        }
+
+        document.getElementById('importCSVFile').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    const csv = e.target.result;
+                    const lines = csv.split('\n');
+                    const headers = lines[0].split(',').map(h => h.replace(/"/g, '').trim());
+
+                    const clients = [];
+
+                    for (let i = 1; i < lines.length; i++) {
+                        const line = lines[i].trim();
+                        if (!line) continue;
+
+                        const values = parseCSVLine(line);
+
+                        // Skip if the row doesn't have meaningful data (check first name, last name, or email)
+                        if (!values[1] && !values[2] && !values[3]) continue;
+
+                        const client = {
+                            id: Date.now() + i,
+                            firstName: values[1] || '',
+                            lastName: values[2] || '',
+                            email: values[3] || '',
+                            phone: values[4] || '',
+                            location: values[5] || '',
+                            intro: values[6] || '',
+                            referral: values[7] || '',
+                            active: values[8]?.toLowerCase() === 'yes' || values[8] === 'true',
+                            sessionDate1: values[9] || '',
+                            duration1: values[10] || '',
+                            sessionDate2: values[11] || '',
+                            duration2: values[12] || '',
+                            sessionDate3: values[13] || '',
+                            duration3: values[14] || '',
+                            sessionDate4: values[15] || '',
+                            duration4: values[16] || '',
+                            sessionDate5: values[17] || '',
+                            duration5: values[18] || '',
+                            notes: values[21] || '',
+                            createdAt: new Date().toISOString()
+                        };
+
+                        clients.push(client);
+                    }
+
+                    if (confirm(`Import ${clients.length} clients? This will replace all existing data.`)) {
+                        await saveClients(clients);
+                        alert('CSV imported successfully!');
+                    }
+                } catch (err) {
+                    alert('Error importing CSV. Please check the file format.');
+                    console.error(err);
+                }
+            };
+            reader.readAsText(file);
+
+            e.target.value = '';
+        });
+
+        // Parse CSV line handling quoted fields
+        function parseCSVLine(line) {
+            const values = [];
+            let current = '';
+            let inQuotes = false;
+
+            for (let i = 0; i < line.length; i++) {
+                const char = line[i];
+                const nextChar = line[i + 1];
+
+                if (char === '"' && nextChar === '"') {
+                    current += '"';
+                    i++;
+                } else if (char === '"') {
+                    inQuotes = !inQuotes;
+                } else if (char === ',' && !inQuotes) {
+                    values.push(current.trim());
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+
+            values.push(current.trim());
+            return values;
+        }
+
+        // Handle tab key to keep focus within each card
+        document.addEventListener('keydown', function(e) {
+            if (e.key !== 'Tab') return;
+
+            const activeElement = document.activeElement;
+            const clientCard = activeElement.closest('.client-card');
+
+            if (!clientCard) return;
+
+            // Get all focusable elements within this card
+            const focusableElements = clientCard.querySelectorAll(
+                'input:not([tabindex="-1"]), textarea:not([tabindex="-1"]), select:not([tabindex="-1"])'
+            );
+            const focusableArray = Array.from(focusableElements);
+            const currentIndex = focusableArray.indexOf(activeElement);
+
+            if (currentIndex === -1) return;
+
+            // Prevent default tab behavior
+            e.preventDefault();
+
+            // Calculate next/previous index
+            let nextIndex;
+            if (e.shiftKey) {
+                // Shift+Tab: go backwards
+                nextIndex = currentIndex - 1;
+                if (nextIndex < 0) {
+                    nextIndex = focusableArray.length - 1; // Wrap to last element
+                }
+            } else {
+                // Tab: go forwards
+                nextIndex = currentIndex + 1;
+                if (nextIndex >= focusableArray.length) {
+                    nextIndex = 0; // Wrap to first element
+                }
+            }
+
+            // Focus the next element
+            focusableArray[nextIndex].focus();
+        });
+
+        // Initial render
+        async function init() {
+            loadPageTitle();
+            await render();
+            await updateStats();
+        }
+
+        init();
+    </script>
+</body>
+</html>
