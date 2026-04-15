@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM — Export localStorage Backup</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+            background: #F5F2E5;
+            color: #2d2d2d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background: white;
+            border: 1px solid rgba(55,53,47,0.12);
+            border-radius: 12px;
+            padding: 40px;
+            max-width: 480px;
+            width: 100%;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+        }
+        h1 { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+        p { font-size: 14px; color: rgba(45,45,45,0.7); margin-bottom: 24px; line-height: 1.5; }
+        .stats {
+            background: rgba(55,53,47,0.04);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 24px;
+            font-size: 14px;
+        }
+        .stats div { margin-bottom: 4px; }
+        .stats span { font-weight: 600; }
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: #FF5555;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .btn:hover { background: #ff3333; }
+        .btn:disabled { background: #ccc; cursor: default; }
+        .note {
+            margin-top: 16px;
+            font-size: 12px;
+            color: rgba(45,45,45,0.55);
+            text-align: center;
+        }
+        .empty {
+            color: #d93636;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Export CRM Backup</h1>
+        <p>
+            Open this file in the <strong>same browser</strong> where you use your CRM.
+            It will read your localStorage data and download it as a JSON file.
+            Save that file — you'll use it to import into Supabase.
+        </p>
+        <div class="stats" id="stats">Scanning localStorage…</div>
+        <button class="btn" id="exportBtn" onclick="doExport()" disabled>Download Backup JSON</button>
+        <div class="note">This page never sends data anywhere. Everything happens locally in your browser.</div>
+    </div>
+
+    <script>
+        const clients = JSON.parse(localStorage.getItem('crmClients') || '[]');
+        const pageTitle = localStorage.getItem('crmPageTitle') || '';
+        const statsEl = document.getElementById('stats');
+        const btn = document.getElementById('exportBtn');
+
+        if (clients.length === 0 && !pageTitle) {
+            statsEl.innerHTML = '<div class="empty">No CRM data found in localStorage on this browser/domain.</div><div style="margin-top:8px;font-size:13px;color:rgba(45,45,45,.6)">Make sure you open this file from the same browser where you normally use crm.html.</div>';
+        } else {
+            const active = clients.filter(c => c.active).length;
+            let totalHours = 0, totalSessions = 0;
+            clients.forEach(c => {
+                for (let i = 1; i <= 5; i++) {
+                    if (c['sessionDate' + i]) totalSessions++;
+                    totalHours += parseFloat(c['duration' + i]) || 0;
+                }
+            });
+            statsEl.innerHTML = `
+                <div>Clients found: <span>${clients.length}</span></div>
+                <div>Active clients: <span>${active}</span></div>
+                <div>Total sessions: <span>${totalSessions}</span></div>
+                <div>Total hours: <span>${totalHours.toFixed(1)}</span></div>
+                ${pageTitle ? `<div>Page title: <span>${pageTitle}</span></div>` : ''}
+            `;
+            btn.disabled = false;
+        }
+
+        function doExport() {
+            const backup = {
+                exportedAt: new Date().toISOString(),
+                pageTitle,
+                clients
+            };
+            const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `crm-backup-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
